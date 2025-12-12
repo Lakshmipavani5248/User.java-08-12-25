@@ -1,0 +1,167 @@
+USER:-
+
+Dbutil.java:-
+
+
+package com.users;
+
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.SQLException;
+
+public class Dbutil {
+	private static final String URL = "jdbc:mysql://localhost:3306/pavanidb";
+
+	private static final String USER = "root";
+
+	private static final String PASSWORD = "LakshmiPavani@123";
+
+
+	public static Connection getConnection() throws SQLException {
+			return DriverManager.getConnection(URL, USER, PASSWORD);
+
+}
+}
+
+Main.java:-
+
+
+package com.users;
+
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Statement;
+import java.util.Scanner;
+
+public class Main {
+	public static void printMenu() {
+		System.out.println("1. Add a New User");
+		System.out.println("2. Update a existing User");
+		System.out.println("). Delete a Exsiting User");
+		System.out.println("4. Exit");
+	}
+	
+	public static void adduser(Connection con) throws SQLException {
+		String name = InputUtil.nextLine("enter a name");
+		String email = InputUtil.nextLine("enter a email");
+		int age = InputUtil.nextInt("enter the age");
+		String sql = "INSERT INTO USER(NAME, EMAIL,AGE) VALUES(?,?,?)";
+		try (PreparedStatement ps = con.prepareStatement(sql)) {
+
+			ps.setString(1, name);
+			ps.setString(2, email);
+			ps.setInt(3, age);
+
+			int rows = ps.executeUpdate();
+			System.out.println(rows);
+		}
+
+		catch (Exception e) {
+			System.out.println("line no 34");
+
+		}
+
+	}
+
+	public static void updateuser(Connection con) {
+		System.out.println("update ");
+	}
+
+	public static void deleteuser(Connection con) {
+		
+		System.out.println("deletuser");
+
+	}
+
+	public static void allusers(Connection con) {
+		String sql ="SELECT * FROM USERS ORDER BY ID ";
+		
+		try(Statement st = con.createStatement()){
+			ResultSet rs = st.executeQuery(sql);
+			while(rs.next()) {
+				displayuser(rs);
+			}
+		}
+		catch( Exception e) {
+			System.out.println("line no 56");
+		}
+	}
+	
+	public static void findUserId(Connection con) {
+		int id = InputUtil.nextInt("enter id");
+		String sql ="SELECT * FROM USERS  WHERE ID = "+id;
+		
+		try(Statement st = con.createStatement()){
+			ResultSet rs = st.executeQuery(sql);
+			System.out.println(rs);
+		}
+		catch( Exception e) {
+			System.out.println("line no 68");
+		}
+	}
+	public static void displayuser(ResultSet rs) throws SQLException {
+		System.out.println(rs.getInt("id")+" "+rs.getString("name")+ " "+rs.getString("email")+ " "+rs.getString("name"));
+		
+	}
+
+	public static void main(String[] args) throws ClassNotFoundException, SQLException {
+		Class.forName("com.mysql.cj.jdbc.Driver");
+		Connection con = Dbutil.getConnection();
+
+		boolean exit = false;
+		while (!exit) {
+			System.out.println("choose an option");
+			printMenu();
+
+			int option = InputUtil.nextInt("enter your option");
+			switch (option) {
+			case 1 -> adduser(con);
+			case 2 -> updateuser(con);
+			case 3 -> deleteuser(con);
+			case 4 -> allusers(con);
+			case 5 -> findUserId(con);
+			case 6 -> {
+				System.out.println("exit.....");
+				exit = true;
+			}
+			}
+		}
+
+	}
+
+}
+
+
+InputUtil:-
+
+
+package com.users;
+
+import java.util.Scanner;
+
+public class InputUtil {
+	public static final Scanner sc = new Scanner(System.in);
+	public static String nextLine(String prompt) {
+	System.out.println(prompt);
+	return sc.nextLine().trim();
+	}
+	public static int nextInt(String prompt) {
+		System.out.println(prompt);
+		String line =sc.next();
+		try {
+			return Integer.parseInt(line);
+		}catch(NumberFormatException e) {
+			System.out.println("error");
+		}
+		return 0;
+	}
+}
+
+
+
+
+
+
+
